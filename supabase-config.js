@@ -24,7 +24,7 @@ window.TIMEVERSE_CONFIG = {
         3: "./Qrcode 150.jpeg"
     },
     PAYMENT_QR_IMAGE_URL: "./Qrcode%20100.jpeg",
-    UPI_ID: "kishanprajpati154@okhdfcbank",
+    UPI_ID: "sahilsingh272003-1@oksbi",
     PAYEE_NAME: "Tantra Utsav - PITCHCRAFT",
     REGISTRATION_FEE_TEXT: "2 Members: ₹100 | 3 Members: ₹150",
 
