@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Portal | PITCHCRAFT | Tantra Utsav 2026-27</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;900&family=Manrope:wght@400;500;600;700;800&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+    <script src="./supabase-config.js"></script>
+    <style>
+:root{
+  --void:#0d1230; --deep:#151b45; --panel:#1a2150; --line:#2e3878;
+  --brass:#f2b84b; --brass-dim:#b88a2e; --chrono:#5ee6e0; --ink:#eef0ff; --mute:#a3abd6;
+  --danger:#ff7a8f; --danger-soft:#3a1530; --success:#4ade80; --success-soft:#0f3a2e;
+  --warning:#f2b84b; --warning-soft:#3a2d0e;
+  /* aliases used by inline styles / scripts */
+  --text-main:var(--ink); --text-secondary:var(--mute); --text-muted:var(--mute); --border:var(--line);
+  --radius:16px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth;background:var(--void)}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes spin-rev{to{transform:rotate(-360deg)}}
+@keyframes chrono-tick{0%,100%{transform:rotate(0)}50%{transform:rotate(180deg)}}
+body{font-family:'Manrope',system-ui,sans-serif;color:var(--ink);line-height:1.6;min-height:100vh;position:relative;overflow-x:hidden;
+  background:radial-gradient(ellipse at 50% 20%,#26307a 0%,var(--deep) 42%,var(--void) 80%) fixed}
+a{color:inherit}
+code{font-family:'Share Tech Mono',monospace;background:#0d123099;padding:1px 6px;border-radius:5px;color:var(--chrono);font-size:.85em}
+:focus-visible{outline:2px solid var(--chrono);outline-offset:3px}
+.stars{position:fixed;inset:0;z-index:0;pointer-events:none;background-image:
+  radial-gradient(1.5px 1.5px at 12% 22%,#fff9,transparent),radial-gradient(1px 1px at 78% 14%,#fff8,transparent),
+  radial-gradient(1.5px 1.5px at 88% 62%,#5ee6e0aa,transparent),radial-gradient(1px 1px at 24% 74%,#fff7,transparent),
+  radial-gradient(1px 1px at 55% 88%,#f2b84baa,transparent),radial-gradient(1.5px 1.5px at 42% 8%,#fff8,transparent),
+  radial-gradient(1px 1px at 5% 90%,#fff7,transparent),radial-gradient(1.5px 1.5px at 95% 35%,#fff8,transparent)}
+.dial{position:fixed;top:50%;left:50%;width:min(900px,170vw);aspect-ratio:1;transform:translate(-50%,-50%);opacity:.32;z-index:0;pointer-events:none}
+.dial svg{width:100%;height:100%}
+.ring-a{transform-origin:200px 200px;animation:spin 90s linear infinite}
+.ring-b{transform-origin:200px 200px;animation:spin 140s linear infinite reverse}
+.hand-m{transform-origin:200px 200px;animation:spin 60s linear infinite}
+.hand-h{transform-origin:200px 200px;animation:spin 720s linear infinite}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}}
+
+/* buttons */
+.btn-primary{background:var(--brass);color:#1a1430;border:1px solid transparent;border-radius:10px;padding:12px 26px;font-family:inherit;font-size:.95rem;font-weight:700;cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;transition:transform .15s,background .15s,box-shadow .15s}
+.btn-primary:hover:not(:disabled){background:#ffcb64;transform:translateY(-2px);box-shadow:0 8px 22px rgba(242,184,75,.3)}
+.btn-primary:disabled{opacity:.6;cursor:not-allowed}
+.btn-outline{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 18px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);
+  text-decoration:none;font-family:inherit;font-size:.875rem;font-weight:700;cursor:pointer;transition:background .15s,border-color .15s}
+.btn-outline:hover:not(:disabled){background:var(--panel);border-color:var(--brass-dim)}
+.btn-outline:disabled{opacity:.6;cursor:not-allowed}
+body{display:block}
+.navbar{background:#0d1230e6;backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:14px 24px;position:sticky;top:0;z-index:20}
+.navbar::after{content:'';position:absolute;left:0;right:0;bottom:-1px;height:1px;background:linear-gradient(90deg,transparent,var(--brass),var(--chrono),transparent);opacity:.6}
+.navbar-inner{max-width:1280px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.brand-badge{color:var(--chrono);border:1px solid var(--chrono);background:#5ee6e014;font-size:.72rem;font-weight:700;letter-spacing:.08em;padding:4px 12px;border-radius:999px;text-transform:uppercase}
+.brand h1{font-family:'Unbounded',sans-serif;font-size:1rem;font-weight:700;letter-spacing:-.01em;
+  background:linear-gradient(180deg,#fff3cf,var(--brass) 70%,var(--brass-dim));-webkit-background-clip:text;background-clip:text;color:transparent}
+.brand h1 small{display:block;font-family:'Manrope',sans-serif;font-size:.7rem;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--mute);-webkit-text-fill-color:var(--mute);margin-top:2px}
+.nav-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;font-family:inherit;font-size:.875rem;font-weight:700;padding:9px 16px;border-radius:10px;border:1px solid transparent;cursor:pointer;text-decoration:none;transition:background .15s,border-color .15s,transform .15s,box-shadow .15s}
+.btn:disabled{opacity:.6;cursor:not-allowed}
+.btn-primary{background:var(--brass);color:#1a1430;padding:9px 16px;font-size:.875rem}
+.btn-primary:hover:not(:disabled){background:#ffcb64;transform:translateY(-1px);box-shadow:0 6px 18px rgba(242,184,75,.28)}
+.btn-success{background:#34d399;color:#04241a}
+.btn-success:hover:not(:disabled){background:#4be0aa}
+.btn-danger{background:#ff7a8f;color:#2a0510}
+.btn-danger:hover:not(:disabled){background:#ff93a4}
+.btn-outline{background:transparent;color:var(--ink);border-color:var(--line);padding:9px 16px}
+.btn-outline:hover:not(:disabled){background:var(--panel);border-color:var(--brass-dim)}
+.btn-sm{padding:6px 12px;font-size:.8rem;border-radius:8px}
+
+.container{max-width:1280px;margin:0 auto;padding:28px 20px 56px;position:relative;z-index:1}
+.navbar{z-index:20}
+.banner{border-radius:var(--radius);padding:14px 18px;font-size:.875rem;margin-bottom:20px;display:none}
+.banner.warning{background:var(--warning-soft);border:1px solid var(--brass-dim);color:var(--brass)}
+.banner.info{background:#5ee6e014;border:1px solid #5ee6e066;color:var(--chrono)}
+
+.login-card{max-width:430px;margin:48px auto;background:linear-gradient(160deg,var(--panel),var(--deep));border:1px solid var(--line);border-top:3px solid var(--brass);border-radius:var(--radius);padding:30px}
+.login-card .lock-badge{display:inline-flex;font-family:'Share Tech Mono',monospace;font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;color:var(--chrono);margin-bottom:10px}
+.login-card h2{font-family:'Unbounded',sans-serif;font-size:1.25rem;font-weight:700;color:var(--brass);margin-bottom:8px}
+.login-card p{font-size:.88rem;color:var(--mute);margin-bottom:22px}
+.form-field{margin-bottom:16px}
+.form-field label{display:block;font-size:.85rem;font-weight:700;margin-bottom:6px;color:var(--ink)}
+.form-field input,.toolbar input,.toolbar select,.modal textarea{width:100%;padding:10px 13px;font-family:inherit;font-size:.9rem;color:var(--ink);background:var(--void);border:1px solid var(--line);border-radius:10px;outline:none;transition:border-color .15s,box-shadow .15s}
+.form-field input:focus,.toolbar input:focus,.toolbar select:focus,.modal textarea:focus{border-color:var(--chrono);box-shadow:0 0 0 3px rgba(94,230,224,.15)}
+input::placeholder,textarea::placeholder{color:#6e77a8}
+input:-webkit-autofill{-webkit-text-fill-color:var(--ink);box-shadow:0 0 0 40px var(--void) inset}
+select option{background:var(--deep);color:var(--ink)}
+.error-box{display:none;background:var(--danger-soft);border:1px solid #6b2b45;color:var(--danger);padding:10px 12px;border-radius:10px;font-size:.85rem;font-weight:600;margin-bottom:14px}
+.error-box.active{display:block}
+
+.stats-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:22px}
+.stat-card{background:linear-gradient(160deg,var(--panel),var(--deep));border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;position:relative;overflow:hidden}
+.stat-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(180deg,var(--brass),var(--chrono))}
+.stat-label{font-size:.74rem;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.07em}
+.stat-value{font-family:'Unbounded',sans-serif;font-size:1.8rem;font-weight:700;color:var(--ink);margin-top:6px;font-variant-numeric:tabular-nums}
+.stat-value.success{color:#4ade80}
+.stat-value.warning{color:var(--brass)}
+
+.panel{background:linear-gradient(160deg,var(--panel),var(--deep));border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+.toolbar{padding:16px 20px;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;background:#0d123066}
+.toolbar-filters{display:flex;flex-wrap:wrap;gap:10px;flex:1;min-width:260px}
+.search-input{max-width:340px;min-width:210px}
+.status-select{max-width:180px}
+.toolbar-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;text-align:left;font-size:.875rem}
+thead th{background:#0d1230aa;color:var(--chrono);font-weight:700;font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;padding:12px 16px;border-bottom:1px solid var(--line);white-space:nowrap}
+tbody td{padding:14px 16px;border-bottom:1px solid var(--line);vertical-align:top;color:var(--mute)}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover{background:#ffffff08}
+.cell-primary{font-weight:700;color:var(--ink)}
+.cell-sub{font-size:.8rem;color:var(--mute);margin-top:2px}
+.status-pill{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:999px;font-size:.76rem;font-weight:700;text-transform:capitalize;white-space:nowrap;border:1px solid transparent}
+.status-pill::before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor}
+.status-pending{background:var(--warning-soft);color:var(--brass);border-color:var(--brass-dim)}
+.status-verified{background:var(--success-soft);color:#4ade80;border-color:#1f7a55}
+.status-rejected{background:var(--danger-soft);color:var(--danger);border-color:#6b2b45}
+.action-row{display:flex;flex-wrap:wrap;gap:6px}
+.empty-state{text-align:center;padding:52px 20px;color:var(--mute)}
+
+.modal-backdrop{position:fixed;inset:0;background:rgba(5,8,25,.75);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.modal-backdrop.active{display:flex}
+.modal{background:linear-gradient(160deg,var(--panel),var(--deep));border-radius:var(--radius);border:1px solid var(--line);border-top:3px solid var(--brass);width:100%;max-width:840px;max-height:90vh;overflow-y:auto;box-shadow:0 24px 60px rgba(0,0,0,.5)}
+.modal-header{padding:18px 22px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px}
+.modal-header h3{font-family:'Unbounded',sans-serif;font-size:.95rem;font-weight:500;color:var(--brass)}
+.modal-body{padding:22px;display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.detail-list{display:grid;gap:10px}
+.detail-item{background:#0d123099;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.detail-label{font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--chrono)}
+.detail-value{font-size:.9rem;color:var(--ink);margin-top:2px;word-break:break-word}
+.proof-panel{display:flex;flex-direction:column;gap:12px}
+.proof-frame{border:1px solid var(--line);border-radius:12px;background:var(--void);min-height:240px;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:10px}
+.proof-frame img{max-width:100%;max-height:360px;object-fit:contain;border-radius:8px}
+.modal-footer{padding:16px 22px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;background:#0d123066}
+.verify-actions{display:flex;flex-wrap:wrap;gap:8px}
+
+@media(max-width:900px){.stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.modal-body{grid-template-columns:1fr}}
+@media(max-width:560px){.stats-grid{grid-template-columns:1fr}.navbar{padding:12px 16px}.brand h1{font-size:.88rem}}
+
+</style>
+</head>
+<body data-page="admin">
+<div class="stars" aria-hidden="true"></div>
+<div class="dial" aria-hidden="true">
+  <svg viewBox="0 0 400 400" fill="none">
+    <g class="ring-a" stroke="#f2b84b" stroke-opacity=".5">
+      <circle cx="200" cy="200" r="190" stroke-width="1.5"/>
+      <circle cx="200" cy="200" r="176" stroke-width="6" stroke-dasharray="2 10.2" stroke-opacity=".6"/>
+    </g>
+    <g class="ring-b" stroke="#5ee6e0" stroke-opacity=".4">
+      <circle cx="200" cy="200" r="150" stroke-width="1" stroke-dasharray="4 6"/>
+      <circle cx="200" cy="200" r="132" stroke-width="1.5"/>
+    </g>
+    <g stroke="#f2b84b" stroke-width="3" stroke-opacity=".7" stroke-linecap="round"><path d="M200 12v16M200 372v16M12 200h16M372 200h16"/></g>
+    <g class="hand-m" stroke="#5ee6e0" stroke-width="2" stroke-linecap="round" stroke-opacity=".7"><path d="M200 200V58"/></g>
+    <g class="hand-h" stroke="#f2b84b" stroke-width="3.5" stroke-linecap="round" stroke-opacity=".7"><path d="M200 200V108"/></g>
+    <circle cx="200" cy="200" r="6" fill="#f2b84b" fill-opacity=".8"/>
+  </svg>
+</div>
+
+
+    <header class="navbar">
+        <div class="navbar-inner">
+            <div class="brand">
+                <span class="brand-badge">Admin Portal</span>
+                <h1>PITCHCRAFT <small>Tantra Utsav 2026-27 &bull; Registrations</small></h1>
+            </div>
+            <div class="nav-actions">
+                <a href="./register.html" class="btn btn-outline btn-sm">Open Registration Form</a>
+                <a href="./index.html" class="btn btn-outline btn-sm">Event home</a>
+                <button type="button" class="btn btn-outline btn-sm" id="signOutBtn" style="display: none;">Sign Out</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="banner warning" id="setupBanner">
+            <strong>Supabase Not Configured Yet</strong> — Update <code>supabase-config.js</code> with your Supabase Project URL and Anon Key, run <code>supabase-setup.sql</code>, and create an admin user in Supabase Authentication &rarr; Users. You can still inspect the dashboard using Demo Preview below.
+        </div>
+
+        <div class="banner info" id="demoBanner">
+            <strong>Demo Preview Mode:</strong> Showing sample registration records locally so you can test payment verification and CSV dataset downloads. Changes here are stored in browser memory only.
+        </div>
+
+        <!-- Admin Login View -->
+        <section class="login-card" id="loginView">
+            <div class="lock-badge">&#8987; Restricted // Organisers only</div>
+            <h2>Admin Sign In</h2>
+            <p>Sign in with your Supabase Admin account to view student registrations, verify payments, and download datasets.</p>
+            <div class="error-box" id="loginError"></div>
+            <form id="loginForm">
+                <div class="form-field">
+                    <label for="adminEmail">Admin Email</label>
+                    <input type="email" id="adminEmail" value="tantrautsav26@gmail.com" placeholder="tantrautsav26@gmail.com" required>
+                </div>
+                <div class="form-field">
+                    <label for="adminPassword">Password</label>
+                    <input type="password" id="adminPassword" placeholder="Enter your password" required>
+                </div>
+                <button type="submit" class="btn btn-primary" id="loginBtn" style="width: 100%;">Sign In to Dashboard</button>
+            </form>
+            <div id="demoLoginWrap" style="display: none; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); text-align: center;">
+                <button type="button" class="btn btn-outline" id="enterDemoBtn" style="width: 100%;">Preview Admin UI (Sample Data)</button>
+            </div>
+        </section>
+
+        <!-- Dashboard View -->
+        <section id="dashboardView" style="display: none;">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-label">Total Registrations</div>
+                    <div class="stat-value" id="statTotal">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Verified Payments</div>
+                    <div class="stat-value success" id="statVerified">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Pending Verification</div>
+                    <div class="stat-value warning" id="statPending">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Total Participants</div>
+                    <div class="stat-value" id="statParticipants">0</div>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="toolbar">
+                    <div class="toolbar-filters">
+                        <input type="text" class="search-input" id="searchInput" placeholder="Search name, email, mobile, college or team...">
+                        <select class="status-select" id="statusFilter">
+                            <option value="all">All Statuses</option>
+                            <option value="pending">Pending</option>
+                            <option value="verified">Verified</option>
+                            <option value="rejected">Rejected</option>
+                        </select>
+                    </div>
+                    <div class="toolbar-actions">
+                        <button type="button" class="btn btn-outline btn-sm" id="refreshBtn">Refresh</button>
+                        <button type="button" class="btn btn-outline btn-sm" id="downloadJsonBtn">Download JSON</button>
+                        <button type="button" class="btn btn-primary btn-sm" id="downloadCsvBtn">Download Dataset (CSV)</button>
+                    </div>
+                </div>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Team Lead</th>
+                                <th>College / University</th>
+                                <th>Team Info</th>
+                                <th>Payment Proof</th>
+                                <th>Payment Status</th>
+                                <th>Submitted</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="registrationsBody">
+                            <tr>
+                                <td colspan="7" class="empty-state">Loading registrations...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Verification & Details Modal -->
+    <div class="modal-backdrop" id="detailModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 id="modalTitle">Registration Details &amp; Payment Verification</h3>
+                <button type="button" class="btn btn-outline btn-sm" id="closeModalBtn">Close</button>
+            </div>
+            <div class="modal-body">
+                <div class="detail-list" id="modalDetails"></div>
+                <div class="proof-panel">
+                    <div class="detail-label">Payment Screenshot</div>
+                    <div class="proof-frame" id="modalProofFrame">
+                        <span style="color: var(--text-muted); font-size: 0.85rem;">Loading screenshot...</span>
+                    </div>
+                    <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm" id="openImageLink" style="display: none;">
+                        Open Full Screenshot in New Tab
+                    </a>
+                    <div class="form-field" style="margin-bottom: 0; margin-top: 6px;">
+                        <label for="adminNotesInput">Admin Notes / Transaction Reference (optional)</label>
+                        <textarea id="adminNotesInput" rows="3" placeholder="e.g., UPI Ref #432198 verified"></textarea>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <span id="modalStatusLabel" class="status-pill status-pending">Pending</span>
+                <div class="verify-actions">
+                    <button type="button" class="btn btn-outline btn-sm" id="markPendingBtn">Mark Pending</button>
+                    <button type="button" class="btn btn-danger btn-sm" id="markRejectedBtn">Reject Payment</button>
+                    <button type="button" class="btn btn-success btn-sm" id="markVerifiedBtn">Verify Payment</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            const cfg = window.TIMEVERSE_CONFIG || {};
+            const isConfigured =
+                cfg.SUPABASE_URL &&
+                cfg.SUPABASE_ANON_KEY &&
+                cfg.SUPABASE_URL !== "YOUR_SUPABASE_URL" &&
+                cfg.SUPABASE_ANON_KEY !== "YOUR_SUPABASE_ANON_KEY";
+
+            const supabaseClient = isConfigured
+                ? window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY)
+                : null;
+
+            const loginView = document.getElementById("loginView");
+            const dashboardView = document.getElementById("dashboardView");
+            const signOutBtn = document.getElementById("signOutBtn");
+            const setupBanner = document.getElementById("setupBanner");
+            const demoBanner = document.getElementById("demoBanner");
+            const loginError = document.getElementById("loginError");
+
+            let isDemoMode = false;
+            let allRegistrations = [];
+            let activeRecordId = null;
+
+            const SAMPLE_DATA = [
+                {
+                    id: "a1b2c3d4-0001-4000-8000-000000000001",
+                    full_name: "Zoya Khan",
+                    email: "participant1@example.edu",
+                    mobile_number: "9876543210",
+                    college_name: "Anna Leela College of Commerce and Economics",
+                    team_name: "PitchPioneers",
+                    team_leader_name: "Zoya Khan",
+                    number_of_members: 3,
+                    member_names: "Zoya Khan, Aarav Sharma, Kabir Patel",
+                    payment_screenshot_path: "",
+                    payment_status: "pending",
+                    admin_notes: "",
+                    verified_at: null,
+                    created_at: new Date(Date.now() - 3600 * 1000 * 4).toISOString()
+                },
+                {
+                    id: "a1b2c3d4-0002-4000-8000-000000000002",
+                    full_name: "Rohan Mehta",
+                    email: "participant2@example.edu",
+                    mobile_number: "9123456780",
+                    college_name: "Shobha Jayaram Shetty College for BMS",
+                    team_name: "ByteBenders",
+                    team_leader_name: "Rohan Mehta",
+                    number_of_members: 2,
+                    member_names: "Rohan Mehta, Isha Nair",
+                    payment_screenshot_path: "",
+                    payment_status: "verified",
+                    admin_notes: "UPI ref verified",
+                    verified_at: new Date(Date.now() - 3600 * 1000 * 20).toISOString(),
+                    created_at: new Date(Date.now() - 3600 * 1000 * 26).toISOString()
+                },
+                {
+                    id: "a1b2c3d4-0003-4000-8000-000000000003",
+                    full_name: "Sana Qureshi",
+                    email: "participant3@example.edu",
+                    mobile_number: "9988776655",
+                    college_name: "Example College of Science",
+                    team_name: "CipherCrew",
+                    team_leader_name: "Sana Qureshi",
+                    number_of_members: 3,
+                    member_names: "Sana Qureshi, Dev Joshi, Meera Iyer",
+                    payment_screenshot_path: "",
+                    payment_status: "rejected",
+                    admin_notes: "Amount mismatch",
+                    verified_at: null,
+                    created_at: new Date(Date.now() - 3600 * 1000 * 50).toISOString()
+                }
+            ];
+
+            function makeSampleReceiptDataUrl(teamName, amount) {
+                const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="360" height="240" viewBox="0 0 360 240">
+                    <rect width="360" height="240" rx="12" fill="#f8fafc" stroke="#cbd5e1"/>
+                    <rect x="20" y="20" width="320" height="44" rx="8" fill="#ecfdf5"/>
+                    <text x="36" y="47" font-family="Arial, sans-serif" font-size="16" font-weight="bold" fill="#059669">UPI Payment Successful</text>
+                    <text x="24" y="96" font-family="Arial, sans-serif" font-size="14" fill="#334155">Paid to: Tantra Utsav - PITCHCRAFT</text>
+                    <text x="24" y="124" font-family="Arial, sans-serif" font-size="22" font-weight="bold" fill="#0f172a">${amount}</text>
+                    <text x="24" y="156" font-family="Arial, sans-serif" font-size="13" fill="#64748b">Team: ${teamName}</text>
+                    <text x="24" y="182" font-family="Arial, sans-serif" font-size="12" fill="#64748b">Sample preview screenshot (Demo Mode)</text>
+                </svg>`;
+                return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+            }
+
+            if (!isConfigured) {
+                setupBanner.style.display = "block";
+                document.getElementById("demoLoginWrap").style.display = "block";
+            }
+
+            // Authentication Flow
+            async function checkSession() {
+                if (!supabaseClient) return;
+                const { data } = await supabaseClient.auth.getSession();
+                if (data && data.session) {
+                    showDashboard(false);
+                    await fetchRegistrations();
+                } else {
+                    showLogin();
+                }
+            }
+
+            function showLogin() {
+                loginView.style.display = "block";
+                dashboardView.style.display = "none";
+                signOutBtn.style.display = "none";
+                demoBanner.style.display = "none";
+            }
+
+            function showDashboard(demo) {
+                isDemoMode = demo;
+                loginView.style.display = "none";
+                dashboardView.style.display = "block";
+                signOutBtn.style.display = "inline-flex";
+                demoBanner.style.display = demo ? "block" : "none";
+            }
+
+            document.getElementById("loginForm").addEventListener("submit", async function (e) {
+                e.preventDefault();
+                loginError.classList.remove("active");
+
+                if (!supabaseClient) {
+                    loginError.textContent = "Supabase is not configured in supabase-config.js. Use Preview Admin UI below or configure your keys.";
+                    loginError.classList.add("active");
+                    return;
+                }
+
+                const email = document.getElementById("adminEmail").value.trim();
+                const password = document.getElementById("adminPassword").value;
+                const loginBtn = document.getElementById("loginBtn");
+
+                loginBtn.disabled = true;
+                loginBtn.textContent = "Signing in...";
+
+                try {
+                    const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
+                    if (error) throw error;
+                    showDashboard(false);
+                    await fetchRegistrations();
+                } catch (err) {
+                    loginError.textContent = err.message || "Invalid email or password.";
+                    loginError.classList.add("active");
+                } finally {
+                    loginBtn.disabled = false;
+                    loginBtn.textContent = "Sign In to Dashboard";
+                }
+            });
+
+            document.getElementById("enterDemoBtn").addEventListener("click", function () {
+                allRegistrations = SAMPLE_DATA.map((r) => ({ ...r }));
+                showDashboard(true);
+                renderAll();
+            });
+
+            signOutBtn.addEventListener("click", async function () {
+                if (!isDemoMode && supabaseClient) {
+                    await supabaseClient.auth.signOut();
+                }
+                isDemoMode = false;
+                allRegistrations = [];
+                showLogin();
+            });
+
+            // Fetch Registrations
+            async function fetchRegistrations() {
+                if (isDemoMode) {
+                    renderAll();
+                    return;
+                }
+                const tbody = document.getElementById("registrationsBody");
+                tbody.innerHTML = '<tr><td colspan="7" class="empty-state">Loading registrations...</td></tr>';
+
+                const { data, error } = await supabaseClient
+                    .from(cfg.TABLE_NAME || "registrations")
+                    .select("*")
+                    .order("created_at", { ascending: false });
+
+                if (error) {
+                    tbody.innerHTML = `<tr><td colspan="7" class="empty-state" style="color: var(--danger);">Error loading registrations: ${escapeHtml(error.message)}</td></tr>`;
+                    return;
+                }
+
+                allRegistrations = data || [];
+                renderAll();
+            }
+
+            function escapeHtml(str) {
+                return String(str ?? "")
+                    .replace(/&/g, "&amp;")
+                    .replace(/</g, "&lt;")
+                    .replace(/>/g, "&gt;")
+                    .replace(/"/g, "&quot;")
+                    .replace(/'/g, "&#39;");
+            }
+
+            function formatDate(iso) {
+                if (!iso) return "-";
+                const d = new Date(iso);
+                return d.toLocaleString("en-IN", {
+                    day: "2-digit",
+                    month: "short",
+                    year: "numeric",
+                    hour: "2-digit",
+                    minute: "2-digit"
+                });
+            }
+
+            function getFilteredRows() {
+                const q = document.getElementById("searchInput").value.trim().toLowerCase();
+                const status = document.getElementById("statusFilter").value;
+
+                return allRegistrations.filter((row) => {
+                    if (status !== "all" && row.payment_status !== status) {
+                        return false;
+                    }
+                    if (!q) return true;
+                    const haystack = [
+                        row.full_name,
+                        row.email,
+                        row.mobile_number,
+                        row.college_name,
+                        row.team_name,
+                        row.team_leader_name,
+                        row.member_names
+                    ]
+                        .join(" ")
+                        .toLowerCase();
+                    return haystack.includes(q);
+                });
+            }
+
+            function updateStats() {
+                const total = allRegistrations.length;
+                const verified = allRegistrations.filter((r) => r.payment_status === "verified").length;
+                const pending = allRegistrations.filter((r) => r.payment_status === "pending").length;
+                const participants = allRegistrations.reduce((sum, r) => sum + (Number(r.number_of_members) || 0), 0);
+
+                document.getElementById("statTotal").textContent = total;
+                document.getElementById("statVerified").textContent = verified;
+                document.getElementById("statPending").textContent = pending;
+                document.getElementById("statParticipants").textContent = participants;
+            }
+
+            function renderTable() {
+                const rows = getFilteredRows();
+                const tbody = document.getElementById("registrationsBody");
+                tbody.innerHTML = "";
+
+                if (rows.length === 0) {
+                    const tr = document.createElement("tr");
+                    const td = document.createElement("td");
+                    td.colSpan = 7;
+                    td.className = "empty-state";
+                    td.textContent = allRegistrations.length === 0
+                        ? "No team registrations submitted yet."
+                        : "No registrations match your current search or filter.";
+                    tr.appendChild(td);
+                    tbody.appendChild(tr);
+                    return;
+                }
+
+                rows.forEach((row) => {
+                    const tr = document.createElement("tr");
+
+                    // 1. Team Lead
+                    const tdStudent = document.createElement("td");
+                    tdStudent.innerHTML = `
+                        <div class="cell-primary">${escapeHtml(row.full_name)}</div>
+                        <div class="cell-sub">${escapeHtml(row.email)}</div>
+                        <div class="cell-sub">${escapeHtml(row.mobile_number)}</div>
+                    `;
+
+                    // 2. College
+                    const tdCollege = document.createElement("td");
+                    tdCollege.innerHTML = `<div>${escapeHtml(row.college_name)}</div>`;
+
+                    // 3. Team Info
+                    const tdTeam = document.createElement("td");
+                    tdTeam.innerHTML = `
+                        <div class="cell-primary">${escapeHtml(row.team_name)}</div>
+                        <div class="cell-sub">Leader: ${escapeHtml(row.team_leader_name)}</div>
+                        <div class="cell-sub">${escapeHtml(row.number_of_members)} member(s): ${escapeHtml(row.member_names)}</div>
+                    `;
+
+                    // 4. Payment Proof
+                    const tdProof = document.createElement("td");
+                    const viewProofBtn = document.createElement("button");
+                    viewProofBtn.type = "button";
+                    viewProofBtn.className = "btn btn-outline btn-sm";
+                    viewProofBtn.textContent = "View Screenshot";
+                    viewProofBtn.addEventListener("click", () => openModal(row.id));
+                    tdProof.appendChild(viewProofBtn);
+
+                    // 5. Status
+                    const tdStatus = document.createElement("td");
+                    const pill = document.createElement("span");
+                    pill.className = `status-pill status-${row.payment_status || "pending"}`;
+                    pill.textContent = row.payment_status || "pending";
+                    tdStatus.appendChild(pill);
+                    if (row.admin_notes) {
+                        const noteEl = document.createElement("div");
+                        noteEl.className = "cell-sub";
+                        noteEl.textContent = row.admin_notes;
+                        tdStatus.appendChild(noteEl);
+                    }
+
+                    // 6. Submitted
+                    const tdDate = document.createElement("td");
+                    tdDate.innerHTML = `<div class="cell-sub">${escapeHtml(formatDate(row.created_at))}</div>`;
+
+                    // 7. Actions
+                    const tdActions = document.createElement("td");
+                    const actionWrap = document.createElement("div");
+                    actionWrap.className = "action-row";
+
+                    if (row.payment_status !== "verified") {
+                        const verifyBtn = document.createElement("button");
+                        verifyBtn.type = "button";
+                        verifyBtn.className = "btn btn-success btn-sm";
+                        verifyBtn.textContent = "Verify";
+                        verifyBtn.addEventListener("click", () => updatePaymentStatus(row.id, "verified", row.admin_notes || ""));
+                        actionWrap.appendChild(verifyBtn);
+                    }
+
+                    if (row.payment_status !== "rejected") {
+                        const rejectBtn = document.createElement("button");
+                        rejectBtn.type = "button";
+                        rejectBtn.className = "btn btn-danger btn-sm";
+                        rejectBtn.textContent = "Reject";
+                        rejectBtn.addEventListener("click", () => updatePaymentStatus(row.id, "rejected", row.admin_notes || ""));
+                        actionWrap.appendChild(rejectBtn);
+                    }
+
+                    const inspectBtn = document.createElement("button");
+                    inspectBtn.type = "button";
+                    inspectBtn.className = "btn btn-outline btn-sm";
+                    inspectBtn.textContent = "Details";
+                    inspectBtn.addEventListener("click", () => openModal(row.id));
+                    actionWrap.appendChild(inspectBtn);
+
+                    tdActions.appendChild(actionWrap);
+
+                    tr.append(tdStudent, tdCollege, tdTeam, tdProof, tdStatus, tdDate, tdActions);
+                    tbody.appendChild(tr);
+                });
+            }
+
+            function renderAll() {
+                updateStats();
+                renderTable();
+            }
+
+            // Send Verified Confirmation Email via EmailJS
+            async function sendVerificationEmail(row, verifiedAt, adminNotes) {
+                const templateId = cfg.EMAILJS_VERIFIED_TEMPLATE_ID || cfg.EMAILJS_TEMPLATE_ID;
+                if (!cfg.EMAILJS_PUBLIC_KEY || !cfg.EMAILJS_SERVICE_ID || !templateId) {
+                    return { sent: false, error: "EmailJS credentials missing in supabase-config.js" };
+                }
+                if (!row || !row.email) {
+                    return { sent: false, error: "Team lead email not found" };
+                }
+
+                try {
+                    let emailjsClient = window.emailjs;
+                    if (!emailjsClient) {
+                        const emailjsMod = await import("https://cdn.jsdelivr.net/npm/@emailjs/browser@4/+esm");
+                        emailjsClient = emailjsMod.default || emailjsMod;
+                    }
+
+                    emailjsClient.init({ publicKey: cfg.EMAILJS_PUBLIC_KEY });
+
+                    const organizerEmail = cfg.ORGANIZER_EMAIL || "tantrautsav26@gmail.com";
+                    const feePerPerson = 50; // PitchCraft: ₹50 per person
+                    const memberCount = Number(row.number_of_members) || 2;
+                    const feeAmount = memberCount * feePerPerson;
+                    const leaderName = row.team_leader_name || row.full_name || "Team Lead";
+                    const shortRegId = String(row.id || "").slice(0, 8).toUpperCase();
+
+                    await emailjsClient.send(
+                        cfg.EMAILJS_SERVICE_ID,
+                        templateId,
+                        {
+                            to_email: row.email,
+                            user_email: row.email,
+                            email: row.email,
+                            to_name: leaderName,
+                            name: leaderName,
+                            from_email: organizerEmail,
+                            reply_to: organizerEmail,
+                            registration_id: shortRegId,
+                            team_name: row.team_name || "",
+                            team_leader_name: leaderName,
+                            mobile_number: row.mobile_number || "",
+                            college_name: row.college_name || "",
+                            number_of_members: String(memberCount),
+                            member_names: row.member_names || "",
+                            fee_amount: `₹${feeAmount}`,
+                            payment_status: "VERIFIED - Confirmed for PITCHCRAFT | Tantra Utsav 2026-27",
+                            verified_at: verifiedAt ? new Date(verifiedAt).toLocaleString("en-IN") : "",
+                            admin_notes: adminNotes || "Payment verified by Admin"
+                        },
+                        { publicKey: cfg.EMAILJS_PUBLIC_KEY }
+                    );
+                    return { sent: true };
+                } catch (err) {
+                    const reason = err?.text || err?.message || "Unknown EmailJS error";
+                    console.warn("Verification EmailJS send failed:", err);
+                    return { sent: false, error: reason };
+                }
+            }
+
+            // Update Payment Verification Status
+            async function updatePaymentStatus(recordId, newStatus, adminNotes) {
+                const verifiedAt = newStatus === "verified" ? new Date().toISOString() : null;
+                const targetRow = allRegistrations.find((r) => r.id === recordId);
+
+                if (isDemoMode) {
+                    allRegistrations = allRegistrations.map((r) =>
+                        r.id === recordId
+                            ? { ...r, payment_status: newStatus, admin_notes: adminNotes, verified_at: verifiedAt }
+                            : r
+                    );
+                    renderAll();
+                    if (activeRecordId === recordId) {
+                        syncModalStatus(newStatus);
+                    }
+                    return;
+                }
+
+                const { error } = await supabaseClient
+                    .from(cfg.TABLE_NAME || "registrations")
+                    .update({
+                        payment_status: newStatus,
+                        admin_notes: adminNotes,
+                        verified_at: verifiedAt
+                    })
+                    .eq("id", recordId);
+
+                if (error) {
+                    alert("Could not update payment status: " + error.message);
+                    return;
+                }
+
+                allRegistrations = allRegistrations.map((r) =>
+                    r.id === recordId
+                        ? { ...r, payment_status: newStatus, admin_notes: adminNotes, verified_at: verifiedAt }
+                        : r
+                );
+                renderAll();
+                if (activeRecordId === recordId) {
+                    syncModalStatus(newStatus);
+                }
+
+                if (newStatus === "verified" && targetRow) {
+                    const emailRes = await sendVerificationEmail(targetRow, verifiedAt, adminNotes);
+                    if (emailRes.sent) {
+                        alert(`Payment verified! Confirmation email sent to ${targetRow.email}.`);
+                    } else {
+                        alert(`Payment verified in database, but email could not be sent: ${emailRes.error}`);
+                    }
+                }
+            }
+
+            // Modal Handling
+            const detailModal = document.getElementById("detailModal");
+            const modalDetails = document.getElementById("modalDetails");
+            const modalProofFrame = document.getElementById("modalProofFrame");
+            const openImageLink = document.getElementById("openImageLink");
+            const adminNotesInput = document.getElementById("adminNotesInput");
+            const modalStatusLabel = document.getElementById("modalStatusLabel");
+
+            function syncModalStatus(status) {
+                modalStatusLabel.className = `status-pill status-${status}`;
+                modalStatusLabel.textContent = status;
+            }
+
+            async function openModal(recordId) {
+                const row = allRegistrations.find((r) => r.id === recordId);
+                if (!row) return;
+
+                activeRecordId = recordId;
+                syncModalStatus(row.payment_status || "pending");
+                adminNotesInput.value = row.admin_notes || "";
+
+                modalDetails.innerHTML = "";
+                const fields = [
+                    ["Registration ID", row.id],
+                    ["Full Name", row.full_name],
+                    ["Email Address", row.email],
+                    ["Mobile Number", row.mobile_number],
+                    ["College / University", row.college_name],
+                    ["Team Name", row.team_name],
+                    ["Team Leader Name", row.team_leader_name],
+                    ["Number of Team Members", String(row.number_of_members)],
+                    ["Member Names", row.member_names],
+                    ["Submitted At", formatDate(row.created_at)],
+                    ["Verified At", row.verified_at ? formatDate(row.verified_at) : "Not verified yet"]
+                ];
+
+                fields.forEach(([label, val]) => {
+                    const box = document.createElement("div");
+                    box.className = "detail-item";
+                    const l = document.createElement("div");
+                    l.className = "detail-label";
+                    l.textContent = label;
+                    const v = document.createElement("div");
+                    v.className = "detail-value";
+                    v.textContent = val || "-";
+                    box.append(l, v);
+                    modalDetails.appendChild(box);
+                });
+
+                openImageLink.style.display = "none";
+                modalProofFrame.innerHTML = '<span style="color: var(--text-muted); font-size: 0.85rem;">Loading payment screenshot...</span>';
+                detailModal.classList.add("active");
+
+                if (isDemoMode) {
+                    const demoUrl = makeSampleReceiptDataUrl(row.team_name, "₹" + ((Number(row.number_of_members) || 2) * 50));
+                    modalProofFrame.innerHTML = "";
+                    const img = document.createElement("img");
+                    img.src = demoUrl;
+                    img.alt = "Sample Payment Screenshot";
+                    modalProofFrame.appendChild(img);
+                    return;
+                }
+
+                if (!row.payment_screenshot_path) {
+                    modalProofFrame.innerHTML = '<span style="color: var(--text-muted); font-size: 0.85rem;">No screenshot uploaded.</span>';
+                    return;
+                }
+
+                try {
+                    const bucket = cfg.STORAGE_BUCKET || "payment-screenshots";
+                    const { data, error } = await supabaseClient
+                        .storage
+                        .from(bucket)
+                        .createSignedUrl(row.payment_screenshot_path, 3600);
+
+                    if (error || !data?.signedUrl) {
+                        throw new Error(error?.message || "Unable to generate screenshot URL");
+                    }
+
+                    modalProofFrame.innerHTML = "";
+                    const img = document.createElement("img");
+                    img.src = data.signedUrl;
+                    img.alt = "Payment Screenshot";
+                    modalProofFrame.appendChild(img);
+
+                    openImageLink.href = data.signedUrl;
+                    openImageLink.style.display = "inline-flex";
+                } catch (err) {
+                    modalProofFrame.innerHTML = `<span style="color: var(--danger); font-size: 0.85rem;">Failed to load screenshot: ${escapeHtml(err.message)}</span>`;
+                }
+            }
+
+            function closeModal() {
+                detailModal.classList.remove("active");
+                activeRecordId = null;
+            }
+
+            document.getElementById("closeModalBtn").addEventListener("click", closeModal);
+            detailModal.addEventListener("click", function (e) {
+                if (e.target === detailModal) closeModal();
+            });
+
+            document.getElementById("markVerifiedBtn").addEventListener("click", () => {
+                if (activeRecordId) updatePaymentStatus(activeRecordId, "verified", adminNotesInput.value.trim());
+            });
+            document.getElementById("markRejectedBtn").addEventListener("click", () => {
+                if (activeRecordId) updatePaymentStatus(activeRecordId, "rejected", adminNotesInput.value.trim());
+            });
+            document.getElementById("markPendingBtn").addEventListener("click", () => {
+                if (activeRecordId) updatePaymentStatus(activeRecordId, "pending", adminNotesInput.value.trim());
+            });
+
+            // Dataset Downloads (CSV & JSON)
+            function csvEscape(value) {
+                const str = String(value ?? "");
+                if (/[",\r\n]/.test(str)) {
+                    return '"' + str.replace(/"/g, '""') + '"';
+                }
+                return str;
+            }
+
+            function triggerDownload(filename, content, mimeType) {
+                const blob = new Blob([content], { type: mimeType });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement("a");
+                a.href = url;
+                a.download = filename;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            }
+
+            document.getElementById("downloadCsvBtn").addEventListener("click", function () {
+                const rows = getFilteredRows();
+                if (rows.length === 0) {
+                    alert("No registration records to download.");
+                    return;
+                }
+
+                const headers = [
+                    "Registration ID",
+                    "Full Name",
+                    "Email Address",
+                    "Mobile Number",
+                    "College / University",
+                    "Team Name",
+                    "Team Leader Name",
+                    "Number of Team Members",
+                    "Member Names",
+                    "Payment Status",
+                    "Admin Notes",
+                    "Verified At",
+                    "Submitted At",
+                    "Payment Screenshot Path"
+                ];
+
+                const lines = [headers.map(csvEscape).join(",")];
+                rows.forEach((r) => {
+                    lines.push([
+                        r.id,
+                        r.full_name,
+                        r.email,
+                        r.mobile_number,
+                        r.college_name,
+                        r.team_name,
+                        r.team_leader_name,
+                        r.number_of_members,
+                        r.member_names,
+                        r.payment_status,
+                        r.admin_notes || "",
+                        r.verified_at || "",
+                        r.created_at || "",
+                        r.payment_screenshot_path || ""
+                    ].map(csvEscape).join(","));
+                });
+
+                const stamp = new Date().toISOString().slice(0, 10);
+                // UTF-8 BOM ensures Excel opens names and symbols cleanly
+                triggerDownload(`pitchcraft-registrations-${stamp}.csv`, "\uFEFF" + lines.join("\r\n"), "text/csv;charset=utf-8;");
+            });
+
+            document.getElementById("downloadJsonBtn").addEventListener("click", function () {
+                const rows = getFilteredRows();
+                if (rows.length === 0) {
+                    alert("No registration records to download.");
+                    return;
+                }
+                const stamp = new Date().toISOString().slice(0, 10);
+                triggerDownload(`pitchcraft-registrations-${stamp}.json`, JSON.stringify(rows, null, 2), "application/json;charset=utf-8;");
+            });
+
+            // Filters & Refresh
+            document.getElementById("searchInput").addEventListener("input", renderTable);
+            document.getElementById("statusFilter").addEventListener("change", renderTable);
+            document.getElementById("refreshBtn").addEventListener("click", fetchRegistrations);
+
+            // Init
+            checkSession();
+        })();
+    </script>
+</body>
+</html>
